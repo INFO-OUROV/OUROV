@@ -1,10 +1,28 @@
 
 'use strict';
 
-// Optional Google Analytics integration
+// ==========================================
+// OUROV WEBSITE CONFIGURATION
+// ==========================================
+
+const WEB3FORMS_ACCESS_KEY =
+    '1d5eedab-3381-4c82-9ded-1e0af7b80537';
+
+const WEB3FORMS_ENDPOINT =
+    'https://api.web3forms.com/submit';
+
+const BUSINESS_EMAIL = 'hello@ourov.in';
+
+const WHATSAPP_NUMBER = '917738433653';
+
 const GA4_ID = '';
 
+// ==========================================
+// GOOGLE ANALYTICS
+// ==========================================
+
 if (/^G-[A-Z0-9]+$/.test(GA4_ID)) {
+
     window.dataLayer = window.dataLayer || [];
 
     window.gtag = function () {
@@ -15,7 +33,9 @@ if (/^G-[A-Z0-9]+$/.test(GA4_ID)) {
     window.gtag('config', GA4_ID);
 
     const script = document.createElement('script');
+
     script.async = true;
+
     script.src =
         'https://www.googletagmanager.com/gtag/js?id=' +
         encodeURIComponent(GA4_ID);
@@ -23,59 +43,90 @@ if (/^G-[A-Z0-9]+$/.test(GA4_ID)) {
     document.head.append(script);
 }
 
-// Analytics event tracking
 function track(name, params = {}) {
+
     if (typeof window.gtag === 'function') {
+
         window.gtag('event', name, params);
+
     }
 }
 
-// Mobile navigation
+// ==========================================
+// MOBILE NAVIGATION
+// ==========================================
+
 const menu = document.querySelector('.menu');
+
 const nav = document.querySelector('#navlinks');
 
 function closeMenu() {
+
     if (!menu || !nav) return;
 
     menu.setAttribute('aria-expanded', 'false');
+
     menu.setAttribute('aria-label', 'Open menu');
+
     nav.classList.remove('open');
 }
 
 if (menu && nav) {
+
     menu.addEventListener('click', () => {
+
         const open =
             menu.getAttribute('aria-expanded') !== 'true';
 
-        menu.setAttribute('aria-expanded', String(open));
+        menu.setAttribute(
+            'aria-expanded',
+            String(open)
+        );
+
         menu.setAttribute(
             'aria-label',
             open ? 'Close menu' : 'Open menu'
         );
 
         nav.classList.toggle('open', open);
+
     });
 
     nav.querySelectorAll('a').forEach(a => {
+
         a.addEventListener('click', closeMenu);
+
     });
 
     document.addEventListener('keydown', e => {
+
         if (e.key === 'Escape') closeMenu();
+
     });
 
     document.addEventListener('click', e => {
+
         if (!e.target.closest('.header')) closeMenu();
+
     });
 }
 
-// Automatically update copyright year
+// ==========================================
+// COPYRIGHT YEAR
+// ==========================================
+
 document.querySelectorAll('[data-year]').forEach(el => {
+
     el.textContent = new Date().getFullYear();
+
 });
 
-// Website click tracking
+// ==========================================
+// WEBSITE CLICK TRACKING
+// ==========================================
+
 document.addEventListener('click', e => {
+
     const a = e.target.closest('a');
 
     if (!a) return;
@@ -84,60 +135,110 @@ document.addEventListener('click', e => {
 
     const event =
         a.dataset.event ||
-        (href.startsWith('https://wa.me/')
+        (
+            href.startsWith('https://wa.me/')
             ? 'whatsapp_click'
+
             : href.startsWith('mailto:')
             ? 'email_click'
+
             : href.startsWith('/contact/')
             ? 'contact_click'
+
             : href.startsWith('/work/')
             ? 'portfolio_click'
+
             : href.startsWith('/services/')
             ? 'service_click'
-            : '');
+
+            : ''
+        );
 
     if (event) {
+
         track(event, {
             page_path: location.pathname
         });
+
     }
+
 });
 
-// Scroll reveal animations
+// ==========================================
+// SCROLL REVEAL ANIMATIONS
+// ==========================================
+
 if (
-    !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    !matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches &&
     'IntersectionObserver' in window
 ) {
-    document.documentElement.classList.add('motion-ready');
+
+    document.documentElement.classList.add(
+        'motion-ready'
+    );
 
     const observer = new IntersectionObserver(
+
         entries => {
+
             entries.forEach(entry => {
+
                 if (entry.isIntersecting) {
-                    entry.target.classList.remove('pending');
+
+                    entry.target.classList.remove(
+                        'pending'
+                    );
+
                     observer.unobserve(entry.target);
+
                 }
+
             });
+
         },
+
         {
             rootMargin: '0px 0px 30px 0px',
             threshold: 0.06
         }
+
     );
 
     document.querySelectorAll('.reveal').forEach(el => {
+
         if (el.getBoundingClientRect().top > innerHeight) {
+
             el.classList.add('pending');
+
             observer.observe(el);
+
         }
+
     });
+
 }
 
-// OUROV enquiry form
-const form = document.querySelector('#enquiryForm');
+// ==========================================
+// WEB3FORMS ENQUIRY SYSTEM
+// ==========================================
 
-if (form) {
+document.querySelectorAll('#enquiryForm').forEach(form => {
+
+    const status =
+        form.querySelector('#formStatus') ||
+        document.querySelector('#formStatus');
+
+    const submit =
+        form.querySelector('[type="submit"]');
+
+    const whatsapp =
+        form.querySelector('#sendWhatsApp') ||
+        document.querySelector('#sendWhatsApp');
+
     const serviceMap = {
+
         'branding-agency-mumbai':
             'Brand strategy & identity',
 
@@ -149,117 +250,573 @@ if (form) {
 
         'web-development-agency-mumbai':
             'Website & app development'
+
     };
 
     const selected = new URLSearchParams(
         location.search
     ).get('service');
 
-    if (serviceMap[selected]) {
-        form.elements.service.value = serviceMap[selected];
+    if (
+        serviceMap[selected] &&
+        form.elements.service
+    ) {
+
+        form.elements.service.value =
+            serviceMap[selected];
+
     }
 
-    const status = document.querySelector('#formStatus');
+    let isSubmitting = false;
 
-    const submit = form.querySelector('[type=submit]');
-
-    const whatsapp = document.querySelector('#sendWhatsApp');
-
-    // Prepare enquiry details
-    function plain() {
-        const f = new FormData(form);
-
-        return [
-            'Hello OUROV, I would like to discuss a project.',
-            'Name: ' + (f.get('name') || ''),
-            'Email: ' + (f.get('email') || ''),
-            'Phone: ' + (f.get('phone') || ''),
-            'Service: ' + (f.get('service') || ''),
-            'Details: ' + (f.get('message') || '')
-        ].join('\n');
-    }
-
-    // WhatsApp enquiry URL
-    function wa() {
-        return (
-            'https://wa.me/917738433653?text=' +
-            encodeURIComponent(plain())
-        );
-    }
-
-    // WhatsApp submission
-    if (whatsapp) {
-        whatsapp.addEventListener('click', () => {
-            track('whatsapp_click', {
-                page_path: location.pathname
-            });
-
-            location.href = wa();
-        });
-    }
-
-    // Track form interaction
     let started = false;
 
-    form.addEventListener('input', () => {
-        if (!started) {
-            started = true;
+    const originalButtonText = submit
+        ? submit.innerHTML
+        : '';
 
-            track('form_start', {
-                page_path: location.pathname
-            });
-        }
-    });
+    // Replace old form endpoint
 
-    // Direct FormSubmit submission
-    // Avoids AJAX and CORS-related errors
-    form.action = 'https://formsubmit.co/hello@ourov.in';
+    form.action = WEB3FORMS_ENDPOINT;
 
     form.method = 'POST';
 
-    form.addEventListener('submit', e => {
-        // Spam protection
+    // Remove old FormSubmit hidden settings
+
+    [
+        '_captcha',
+        '_next',
+        '_template',
+        '_subject',
+        '_replyto',
+        '_autoresponse',
+        '_cc',
+        'redirect'
+    ].forEach(name => {
+
+        form.querySelectorAll(
+            '[name="' + name + '"]'
+        ).forEach(el => el.remove());
+
+    });
+
+    // Configure Web3Forms hidden fields
+
+    function setHidden(name, value) {
+
+        let field = form.querySelector(
+            'input[name="' + name + '"]'
+        );
+
+        if (!field) {
+
+            field = document.createElement('input');
+
+            field.type = 'hidden';
+
+            field.name = name;
+
+            form.appendChild(field);
+
+        }
+
+        field.value = value;
+
+    }
+
+    setHidden(
+        'access_key',
+        WEB3FORMS_ACCESS_KEY
+    );
+
+    setHidden(
+        'subject',
+        'New Project Enquiry | OUROV'
+    );
+
+    setHidden(
+        'from_name',
+        'OUROV Website'
+    );
+
+    // Honeypot spam protection
+
+    if (!form.querySelector('[name="botcheck"]')) {
+
+        const honeypot =
+            document.createElement('input');
+
+        honeypot.type = 'checkbox';
+
+        honeypot.name = 'botcheck';
+
+        honeypot.style.display = 'none';
+
+        honeypot.tabIndex = -1;
+
+        honeypot.setAttribute(
+            'aria-hidden',
+            'true'
+        );
+
+        form.appendChild(honeypot);
+
+    }
+
+    // Accessible status messages
+
+    if (status) {
+
+        status.setAttribute('aria-live', 'polite');
+
+        status.setAttribute('role', 'status');
+
+    }
+
+    function showStatus(message, type) {
+
+        if (!status) return;
+
+        status.textContent = message;
+
+        status.style.display = 'block';
+
+        status.style.padding = '14px 16px';
+
+        status.style.marginTop = '16px';
+
+        status.style.borderRadius = '8px';
+
+        status.style.fontSize = '14px';
+
+        status.style.lineHeight = '1.6';
+
+        status.style.fontWeight = '500';
+
+        if (type === 'success') {
+
+            status.style.background = '#e7f8ed';
+
+            status.style.color = '#166534';
+
+            status.style.border = '1px solid #bbf7d0';
+
+        } else if (type === 'error') {
+
+            status.style.background = '#fff0f0';
+
+            status.style.color = '#991b1b';
+
+            status.style.border = '1px solid #fecaca';
+
+        } else {
+
+            status.style.background = '#f1f1f1';
+
+            status.style.color = '#333333';
+
+            status.style.border = '1px solid #dddddd';
+
+        }
+
+    }
+
+    // Prepare WhatsApp and email message
+
+    function plain() {
+
+        const f = new FormData(form);
+
+        return [
+
+            'Hello OUROV, I would like to discuss a project.',
+
+            '',
+
+            'Name: ' + (f.get('name') || ''),
+
+            'Email: ' + (f.get('email') || ''),
+
+            'Phone: ' + (f.get('phone') || ''),
+
+            'Service: ' + (f.get('service') || ''),
+
+            'Details: ' + (f.get('message') || '')
+
+        ].join('\n');
+
+    }
+
+    function wa() {
+
+        return (
+            'https://wa.me/' +
+            WHATSAPP_NUMBER +
+            '?text=' +
+            encodeURIComponent(plain())
+        );
+
+    }
+
+    function emailLink() {
+
+        return (
+            'mailto:' +
+            BUSINESS_EMAIL +
+            '?subject=' +
+            encodeURIComponent(
+                'New Project Enquiry | OUROV'
+            ) +
+            '&body=' +
+            encodeURIComponent(plain())
+        );
+
+    }
+
+    function showFallback(message) {
+
+        showStatus(message, 'error');
+
+        if (!status) return;
+
+        const links = document.createElement('div');
+
+        links.style.marginTop = '10px';
+
+        const waLink = document.createElement('a');
+
+        waLink.href = wa();
+
+        waLink.target = '_blank';
+
+        waLink.rel = 'noopener noreferrer';
+
+        waLink.textContent = 'Send via WhatsApp';
+
+        waLink.style.fontWeight = '700';
+
+        waLink.style.textDecoration = 'underline';
+
+        const separator =
+            document.createTextNode('  |  ');
+
+        const mailLink =
+            document.createElement('a');
+
+        mailLink.href = emailLink();
+
+        mailLink.textContent = 'Send via Email';
+
+        mailLink.style.fontWeight = '700';
+
+        mailLink.style.textDecoration = 'underline';
+
+        links.append(
+            waLink,
+            separator,
+            mailLink
+        );
+
+        status.appendChild(links);
+
+    }
+
+    // WhatsApp enquiry button
+
+    if (whatsapp) {
+
+        whatsapp.addEventListener('click', e => {
+
+            e.preventDefault();
+
+            track('whatsapp_click', {
+
+                page_path: location.pathname
+
+            });
+
+            window.location.href = wa();
+
+        });
+
+    }
+
+    // Track form interaction
+
+    form.addEventListener('input', () => {
+
+        if (!started) {
+
+            started = true;
+
+            track('form_start', {
+
+                page_path: location.pathname
+
+            });
+
+        }
+
+    });
+
+    // ======================================
+    // MAIN FORM SUBMISSION
+    // ======================================
+
+    form.addEventListener('submit', async e => {
+
+        e.preventDefault();
+
+        // Prevent duplicate submission
+
+        if (isSubmitting) return;
+
+        // Native browser validation
+
+        if (!form.checkValidity()) {
+
+            form.reportValidity();
+
+            return;
+
+        }
+
+        // Reject obvious bot submissions
+
         if (
             form.elements._honey &&
             form.elements._honey.value
         ) {
-            e.preventDefault();
+
             return;
+
         }
 
-        // Configure reply-to email
-        let reply = form.querySelector(
-            'input[name="_replyto"]'
+        if (
+            form.elements.botcheck &&
+            form.elements.botcheck.checked
+        ) {
+
+            return;
+
+        }
+
+        // Collect form data
+
+        const formData = new FormData(form);
+
+        const payload = Object.fromEntries(
+            formData.entries()
         );
 
-        if (!reply) {
-            reply = document.createElement('input');
-            reply.type = 'hidden';
-            reply.name = '_replyto';
+        // Remove obsolete FormSubmit fields
 
-            form.append(reply);
+        Object.keys(payload).forEach(key => {
+
+            if (key.startsWith('_')) {
+
+                delete payload[key];
+
+            }
+
+        });
+
+        delete payload.redirect;
+
+        payload.access_key =
+            WEB3FORMS_ACCESS_KEY;
+
+        payload.subject =
+            'New Project Enquiry | OUROV';
+
+        payload.from_name =
+            'OUROV Website';
+
+        payload.website_page =
+            window.location.href;
+
+        // Prepare loading state
+
+        isSubmitting = true;
+
+        if (submit) {
+
+            submit.disabled = true;
+
+            submit.textContent = 'Sending enquiry...';
+
+            submit.style.opacity = '0.65';
+
+            submit.style.cursor = 'wait';
+
         }
 
-        reply.value = form.elements.email.value;
+        form.setAttribute('aria-busy', 'true');
 
-        if (status) {
-            status.textContent =
-                'Opening our secure enquiry service to complete your submission…';
-        }
+        showStatus(
+            'Sending your enquiry securely. Please wait...',
+            'loading'
+        );
 
         track('form_submit_attempt', {
+
             page_path: location.pathname
+
         });
-    });
 
-    // Restore form state when returning to the page
-    window.addEventListener('pageshow', () => {
-        if (submit) {
-            submit.disabled = false;
+        // Limit request time to 15 seconds
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(() => {
+
+            controller.abort();
+
+        }, 15000);
+
+        try {
+
+            const response = await fetch(
+
+                WEB3FORMS_ENDPOINT,
+
+                {
+
+                    method: 'POST',
+
+                    headers: {
+
+                        'Content-Type': 'application/json',
+
+                        'Accept': 'application/json'
+
+                    },
+
+                    body: JSON.stringify(payload),
+
+                    signal: controller.signal
+
+                }
+
+            );
+
+            const result = await response.json();
+
+            // Success only after API confirmation
+
+            if (
+                response.ok &&
+                result.success === true
+            ) {
+
+                showStatus(
+
+                    'Thank you! Your project enquiry has been submitted successfully. Our team will get in touch with you soon.',
+
+                    'success'
+
+                );
+
+                track('generate_lead', {
+
+                    method: 'web3forms',
+
+                    service: payload.service || '',
+
+                    page_path: location.pathname
+
+                });
+
+                form.reset();
+
+                started = false;
+
+            } else {
+
+                console.error(
+                    'Web3Forms rejected submission:',
+                    response.status,
+                    result.message
+                );
+
+                showFallback(
+
+                    'We could not submit your enquiry. Your details have been saved in the form. Please try again or contact us directly.'
+
+                );
+
+                track('form_error', {
+
+                    reason: 'api_error',
+
+                    page_path: location.pathname
+
+                });
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                'OUROV enquiry submission error:',
+                error
+            );
+
+            if (error.name === 'AbortError') {
+
+                showFallback(
+
+                    'The enquiry service is taking too long to respond. Delivery could not be confirmed. Please contact us via WhatsApp or email.'
+
+                );
+
+            } else {
+
+                showFallback(
+
+                    'Unable to connect to our enquiry service. Your details are still here. Please try again or contact us directly.'
+
+                );
+
+            }
+
+            track('form_error', {
+
+                reason:
+                    error.name === 'AbortError'
+                    ? 'timeout'
+                    : 'network_error',
+
+                page_path: location.pathname
+
+            });
+
+        } finally {
+
+            clearTimeout(timeout);
+
+            isSubmitting = false;
+
+            form.setAttribute('aria-busy', 'false');
+
+            if (submit) {
+
+                submit.disabled = false;
+
+                submit.innerHTML = originalButtonText;
+
+                submit.style.opacity = '';
+
+                submit.style.cursor = '';
+
+            }
+
         }
 
-        if (status) {
-            status.textContent = '';
-        }
     });
-}
+
+});
+
+// ==========================================
+// END OF OUROV WEBSITE SCRIPT
+// ==========================================
