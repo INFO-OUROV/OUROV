@@ -249,7 +249,13 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
             'UI/UX & digital experience',
 
         'web-development-agency-mumbai':
-            'Website & app development'
+            'Website & app development',
+        "logo-design": "Logo design",
+        "packaging-design": "Packaging & label design",
+        "social-media-design": "Social media & ad creatives",
+        "white-label-design": "White-label creative support",
+        "ecommerce-website-development": "E-commerce website development",
+        "d2c-branding": "D2C & startup branding"
 
     };
 
