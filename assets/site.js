@@ -6,7 +6,7 @@
 // ==========================================
 
 const WEB3FORMS_ACCESS_KEY =
-    '1d5eedab-3381-4c82-9ded-1e0af7b80537';
+    'ab8ecb70-458c-452c-9bbc-e91eaa353d9e';
 
 const WEB3FORMS_ENDPOINT =
     'https://api.web3forms.com/submit';
