@@ -237,6 +237,12 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
         form.querySelector('#sendWhatsApp') ||
         document.querySelector('#sendWhatsApp');
 
+    const sector = new URLSearchParams(location.search).get('industry');
+    if (sector && /^[a-z-]{2,50}$/.test(sector)) {
+        const field=document.createElement('input');
+        field.type='hidden'; field.name='industry'; field.value=sector;
+        form.appendChild(field);
+    }
     const serviceMap = {
 
         'branding-agency-mumbai':
@@ -264,7 +270,7 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
     ).get('service');
 
     if (
-        serviceMap[selected] &&
+        Object.prototype.hasOwnProperty.call(serviceMap,selected) &&
         form.elements.service
     ) {
 
@@ -447,6 +453,9 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
 
             'Service: ' + (f.get('service') || ''),
 
+            'Budget: ' + (f.get('budget') || 'Open'),
+            'Timing: ' + (f.get('timeline') || 'Flexible'),
+            'Sector: ' + (f.get('industry') || 'Unspecified'),
             'Details: ' + (f.get('message') || '')
 
         ].join('\n');
