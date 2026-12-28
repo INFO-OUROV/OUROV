@@ -450,6 +450,7 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
             'Email: ' + (f.get('email') || ''),
 
             'Phone: ' + (f.get('phone') || ''),
+            'Location: ' + (f.get('market') || 'Unspecified'),
 
             'Service: ' + (f.get('service') || ''),
 
@@ -835,3 +836,21 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
 // ==========================================
 // END OF OUROV WEBSITE SCRIPT
 // ==========================================
+
+document.querySelectorAll('.costbox').forEach(box => {
+    const fields = Array.from(box.querySelectorAll('input'));
+    const money = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+    const update = () => {
+        const out = box.querySelector('output');
+        if(fields.some(f => !f.validity.valid)) {
+            out.textContent = 'Enter whole numbers from 0 to 99,999,999.';
+            return;
+        }
+        const [a,b,c,d] = fields.map(f => f.valueAsNumber);
+        const total = box.dataset.mode === 'logo-design' ? a+b+c+d : a*b+c*d;
+        out.textContent = Number.isSafeInteger(total) ? 'Total: '+money.format(total) : 'Please reduce the amounts.';
+    };
+    box.addEventListener('input',update);
+    box.hidden = false;
+    update();
+});
