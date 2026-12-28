@@ -31,3 +31,22 @@
 #enquiryForm{scroll-margin-top:95px}
 .form select{max-width:100%;text-overflow:ellipsis}
 @media(max-width:760px){.proofgrid,.example{grid-template-columns:1fr;gap:16px}.rowlink{grid-template-columns:1fr 36px;gap:12px}.rowlink span{grid-column:1}.rowlink b{grid-column:2;grid-row:1;height:36px}.example>div{padding:20px}.proofgrid h2{margin-bottom:0}.focus h1{font-size:clamp(36px,10.6vw,62px)}}
+
+.directory{margin-top:26px;display:flex;gap:10px 18px;flex-wrap:wrap;font-size:15px}
+.directory p{flex-basis:100%;margin:0;font-weight:600}
+.directory a,.costbox a{text-decoration:underline;text-underline-offset:4px}
+.costbox{background:#181916;color:#f5f4ef;padding:clamp(18px,4vw,36px);border-radius:20px;margin:30px 0;overflow-wrap:anywhere}
+.costbox h3{font-size:clamp(23px,3vw,32px);margin:0;letter-spacing:-.04em;color:inherit}
+.seo-prose .costbox p,.seo-prose .costbox small{color:#eee;font-size:16px;line-height:1.5;display:block;margin:14px 0}
+.costbox>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.costbox label{font-size:15px;display:grid;align-content:space-between;gap:6px;min-width:0}
+.costbox input{width:100%;min-width:0;padding:12px;border-radius:8px;background:white;color:#181916;font:inherit;font-size:17px;border:0}
+.costbox output,.seo-prose .costbox a{display:block;margin-top:22px;color:#d7f36b;font-weight:600}
+.costbox output{font-size:clamp(22px,3vw,32px)}
+@media(max-width:480px){.costbox>div{grid-template-columns:1fr}}
+
+footer .profile-list{border-top:1px solid #ffffff38;display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px;padding:22px 0}
+footer .profile-list p{margin:0 auto 0 0;color:#b1b4a8;font-size:14px}
+footer .profile-list a,.directory a{display:inline-block;padding:8px 0;font-size:14px;line-height:1.4}
+footer .profile-list a:hover,footer .profile-list a:focus-visible{color:#d7f36b}
+@media(max-width:1000px){footer .profile-list p{flex-basis:100%;margin-bottom:6px}}
