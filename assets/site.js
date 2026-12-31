@@ -15,7 +15,7 @@ const BUSINESS_EMAIL = 'hello@ourov.in';
 
 const WHATSAPP_NUMBER = '917738433653';
 
-const GA4_ID = '';
+const GA4_ID = 'G-5NCSWV0PSP';
 
 // ==========================================
 // GOOGLE ANALYTICS
@@ -30,7 +30,11 @@ if (/^G-[A-Z0-9]+$/.test(GA4_ID)) {
     };
 
     window.gtag('js', new Date());
-    window.gtag('config', GA4_ID);
+    window.gtag('config', GA4_ID, {
+        page_location: location.origin + location.pathname,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false
+    });
 
     const script = document.createElement('script');
 
