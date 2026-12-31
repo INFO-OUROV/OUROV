@@ -117,7 +117,7 @@ if (menu && nav) {
 
 document.querySelectorAll('[data-year]').forEach(el => {
 
-    el.textContent = new Date().getFullYear();
+    el.textContent = new Intl.DateTimeFormat('en-IN', { year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date());
 
 });
 
@@ -502,6 +502,7 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
         const waLink = document.createElement('a');
 
         waLink.href = wa();
+        waLink.addEventListener('click', () => { waLink.href = wa(); });
 
         waLink.target = '_blank';
 
@@ -520,6 +521,7 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
             document.createElement('a');
 
         mailLink.href = emailLink();
+        mailLink.addEventListener('click', () => { mailLink.href = emailLink(); });
 
         mailLink.textContent = 'Send via Email';
 
@@ -648,8 +650,17 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
         payload.from_name =
             'OUROV Website';
 
-        payload.website_page =
-            window.location.href;
+        payload.website_page = location.origin + location.pathname;
+        // Capture only the referring OUROV section, never personal query strings.
+        if (document.referrer) {
+            try {
+                const prior = new URL(document.referrer);
+                if (prior.origin === location.origin &&
+                    /^\/(services|industries|work|insights)\/([a-z0-9-]+\/)?$/.test(prior.pathname)) {
+                    payload.previous_page = prior.pathname;
+                }
+            } catch { /* Referrer unavailable */ }
+        }
 
         // Prepare loading state
 
@@ -744,6 +755,7 @@ document.querySelectorAll('#enquiryForm').forEach(form => {
                 });
 
                 form.reset();
+                if (selected && form.elements.service && Object.prototype.hasOwnProperty.call(serviceMap, selected)) form.elements.service.value = serviceMap[selected];
 
                 started = false;
 
